@@ -19,7 +19,7 @@ public sealed class PortalRenderer : MonoBehaviour {
 
 	private const float CLIP_OFFSET = 0.001F;
 	private const float MIN_CLIP_DISTANCE = 0.02F;
-	private const float NEAR_PLANE_SLACK = 0.02F;
+	private const float NEAR_PLANE_SLACK = 0.1F;
 	private const float CORNER_TOLERANCE = 0.01F;
 	private const int CORNER_COUNT = 4;
 	private const int DEPTH_BITS = 24;
@@ -187,7 +187,7 @@ public sealed class PortalRenderer : MonoBehaviour {
 						portal == exit_portal ||
 						!portal.linked_portal || head_distance <= 0;	
 
-			is_close = head_distance < thickness && portal.containsPoint(head_position);
+			is_close = head_distance < thickness && portal.containsPoint(head_position, thickness);
 			portal.setThickness(is_close ? thickness : Portal.MIN_THICKNESS);
 		}
 	}
