@@ -111,7 +111,7 @@ public sealed class Portal : MonoBehaviour {
 		       this.transform.worldToLocalMatrix;
 	}
 
-	private static void DrawArrow(Vector3 start, Vector3 end, float head_length = 0.25F) {
+	private static void drawArrow(Vector3 start, Vector3 end, float head_length = 0.25F) {
 		Gizmos.DrawLine(start, end);
 
 		Vector3 direction = (end - start).normalized;
@@ -121,6 +121,38 @@ public sealed class Portal : MonoBehaviour {
 		Gizmos.DrawLine(end, end + right * head_length);
 		Gizmos.DrawLine(end, end + left * head_length);
 	}
+
+	private void drawIfInPortal(float size = 0.2F) {
+		Matrix4x4 saved_matrix = Gizmos.matrix;
+
+		Gizmos.matrix = Matrix4x4.identity;
+		Renderer[] renderers = FindObjectsByType<Renderer>(
+			FindObjectsSortMode.None
+		);
+
+		foreach (Renderer renderer in renderers) {
+			if (renderer.GetComponentInParent<Portal>())
+				continue;
+
+			Bounds bounds = renderer.bounds;
+
+			for (int corner_index = 0; corner_index < 8; ++corner_index) {
+				Vector3 sign = new Vector3(
+					(corner_index & 1) != 0 ? 1 : -1,
+					(corner_index & 2) != 0 ? 1 : -1,
+					(corner_index & 4) != 0 ? 1 : -1
+				);
+
+				Vector3 corner = bounds.center + Vector3.Scale(bounds.extents, sign);
+
+				if (!this.containsPoint(corner))
+					continue;
+
+				Gizmos.DrawSphere(corner, size);
+			}
+		}
+		Gizmos.matrix = saved_matrix;
+	}
 	
 	private void OnDrawGizmos() {
 		Gizmos.matrix = this.transform.localToWorldMatrix;
@@ -128,7 +160,7 @@ public sealed class Portal : MonoBehaviour {
 		Gizmos.DrawWireCube(Vector3.zero,
 				new Vector3(this.opening_size.x, this.opening_size.y, 0));
 		Gizmos.color = Color.red;
-		Portal.DrawArrow(Vector3.zero, Vector3.forward * 1F);
-		// Gizmos.DrawRay(Vector3.zero, Vector3.forward * 0.5F);
+		Portal.drawArrow(Vector3.zero, Vector3.forward * 1F);
+		// this.drawIfInPortal();
 	}
 }

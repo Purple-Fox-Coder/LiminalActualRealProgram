@@ -45,4 +45,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Portal
   destination: {fileID: 0}
-  opening_size: {x: -4.93, y: 2.5}
+  opening_size: {x: 5, y: 2.5}
