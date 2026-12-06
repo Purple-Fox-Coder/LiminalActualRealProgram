@@ -5,6 +5,7 @@ using UnityEngine.Rendering;
 // Put on the portals themselves
 public sealed class Portal : MonoBehaviour {
 	internal const float MIN_THICKNESS = 0.001F;
+	private const float MIN_OPENING_SIZE = 0.1F;
 
 	// For flat debug mode (if run in the editor)
 	private const float LABEL_OFFSET = 0.01F;
@@ -16,8 +17,12 @@ public sealed class Portal : MonoBehaviour {
 
 	[SerializeField]
 	private Portal destination;
-	[SerializeField]
-	private Vector2 opening_size = new Vector2(1.5F, 2.5F);
+	[SerializeField, Min(Portal.MIN_OPENING_SIZE)]
+	private float opening_width = 5F;
+	[SerializeField, Min(Portal.MIN_OPENING_SIZE)]
+	private float opening_height = 2.5F;
+	
+	private Vector2 opening_size => new Vector2(this.opening_width, this.opening_height);
 
 	private GameObject debug_label;
 
