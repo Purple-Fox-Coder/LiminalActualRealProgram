@@ -96,10 +96,10 @@ public sealed class Portal : MonoBehaviour {
 		return Vector3.Dot(world_point - this.transform.position, this.transform.forward);
 	}
 
-	internal bool containsPoint(Vector3 world_point) {
+	internal bool containsPoint(Vector3 world_point, float margin = 0F) {
 		Vector3 local_point = this.transform.InverseTransformPoint(world_point);
-		return Mathf.Abs(local_point.x) <= 0.5F * this.opening_size.x &&
-			   Mathf.Abs(local_point.y) <= 0.5F * this.opening_size.y;
+		return Mathf.Abs(local_point.x) <= 0.5F * this.opening_size.x + margin &&
+			   Mathf.Abs(local_point.y) <= 0.5F * this.opening_size.y + margin;
 	}
 
 	internal Vector3 getCorner(int corner_index) {
