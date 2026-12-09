@@ -1,13 +1,16 @@
 using Unity.XR.CoreUtils;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 [DisallowMultipleComponent]
 [RequireComponent(typeof(XROrigin), typeof(CharacterController))]
 public sealed class SmoothLocomotion : MonoBehaviour {
 	private const float MIN_BODY_HEIGHT = 0.5F;
 	private const float MAX_BODY_HEIGHT = 2.2F;
-	private const float GROUNDED_SPEED = -2.0F;
+	// private const float GROUNDED_SPEED = -2.0F;
+	private const float GROUNDED_SPEED = 0.0F;
 
 	[Header("Movement")]
 	[SerializeField, Min(0.0F)]
@@ -15,7 +18,16 @@ public sealed class SmoothLocomotion : MonoBehaviour {
 	[SerializeField, Range(0.0F, 0.9F)]
 	private float stick_dead_zone = 0.15F;
 	[SerializeField]
-	private float gravity_acceleration = -9.81F;
+	// private float gravity_acceleration = -9.81F;
+	private float gravity_acceleration = 0.0F;
+
+	[Header("Vignette")]
+	[SerializeField]
+	private Volume vignette_volume;
+	[SerializeField, Range(0.0F, 1.0F)]
+	private float max_vignette_intensity = 0.25F;
+	[SerializeField, Min(0.0F)]
+	private float vignette_fade_speed = 2.0F;
 
 	[Header("Optional")]
 	[Tooltip("Allows for movement by hand instead of by head")]
@@ -25,35 +37,25 @@ public sealed class SmoothLocomotion : MonoBehaviour {
 	private readonly InputAction move_action = new InputAction(
 		name: "Move",
 		type: InputActionType.Value,
-		binding: "<XRController>{RightHand}/{Primary2DAxis}",
+		binding: "<XRController>{LeftHand}/{Primary2DAxis}",
 		expectedControlType: "Vector2");
 
 	private XROrigin xr_origin;
 	private CharacterController character_controller;
+	private Vignette vignette;
 	private float vertical_speed;
 
 	private void Awake() {
 		this.xr_origin = this.GetComponent<XROrigin>();
 		this.character_controller = this.GetComponent<CharacterController>();
+
+		if (this.vignette_volume != this.vignette_volume.profile.TryGet(out this.vignette)) {
+			this.vignette.intensity.overrideState = true;
+			this.vignette.intensity.value = 0.0F;
+		}
 	}
 
-	private void OnEnable() {
-		this.vertical_speed = 0.0F;
-		this.move_action.Enable();
-	}
-
-	private void OnDisable() {
-		this.move_action.Disable();
-	}
-
-	private void OnDestroy() {
-		this.move_action.Dispose();
-	}
-
-	private void Update() {
-		if (!this.character_controller.enabled)
-			return;
-
+	private void OnEnable() {		this.vertical_speed = 0.0F;		this.move_action.Enable();	}	private void OnDisable() {		this.move_action.Disable();	    if (this.vignette != null)       	this.vignette.intensity.value = 0.0F;	}	private void OnDestroy() {		this.move_action.Dispose();	}	private void Update() {		if (!this.character_controller.enabled)			return;
 		this.fitBodyToHeadset();
 		this.movePlayer(Time.deltaTime);
 	}
@@ -73,6 +75,18 @@ public sealed class SmoothLocomotion : MonoBehaviour {
 
 	private void movePlayer(float delta_seconds) {
 		Vector3 horizontal_velocity = this.getMoveDirection() * this.walk_speed;
+
+		if (this.vignette != null) {
+			float movement_ratio = Mathf.Clamp01(
+				horizontal_velocity.magnitude / this.walk_speed);
+			float target_intensity = movement_ratio * this.max_vignette_intensity;
+
+			this.vignette.intensity.value = Mathf.MoveTowards(
+				this.vignette.intensity.value,
+				target_intensity,
+				this.vignette_fade_speed * delta_seconds);
+		}
+		
 		if (this.character_controller.isGrounded && this.vertical_speed < 0.0F)
 			this.vertical_speed = SmoothLocomotion.GROUNDED_SPEED;
 
