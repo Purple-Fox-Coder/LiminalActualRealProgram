@@ -15,7 +15,7 @@ public sealed class SmoothTurn : MonoBehaviour {
 	private readonly InputAction turn_action = new InputAction(
 		name: "Turn",
 		type: InputActionType.Value,
-		binding: "<XRController>{LeftHand}/{Primary2DAxis}",
+		binding: "<XRController>{RightHand}/{Primary2DAxis}",
 		expectedControlType: "Vector2");
 
 	private XROrigin xr_origin;
