@@ -5,6 +5,8 @@ using UnityEngine.InputSystem;
 public class CharacterSpawner : MonoBehaviour {
 	public InputAction next_button;
 
+	public bool can_advance = true;
+	
 	[Header("Fade")]
 	public float fade_out_time = 0.5F;
 	public float hold_time     = 0.3F;
@@ -39,7 +41,7 @@ public class CharacterSpawner : MonoBehaviour {
 	void OnNext(InputAction.CallbackContext ctx) {
 		// if (this.index >= 0)
 		// 	this.characters[this.index].SetActive(false);
-		if (this.is_busy || this.characters.Length == 0)
+		if (!this.can_advance || this.is_busy || this.characters.Length == 0)
 			return;
 		this.StartCoroutine(this.Transition());
 	}
